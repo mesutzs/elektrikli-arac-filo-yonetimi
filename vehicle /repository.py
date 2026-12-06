@@ -13,4 +13,41 @@ class AracRepository:
     # Sistemdeki bütün araçları listeleme
     def araclari_listele(self):
         return list(self.araclar.values())
+       # Araç silme
+    def arac_sil(self, plaka):
+
+        plaka = plaka.upper()
+
+        if plaka not in self.araclar:
+            return False
+
+        del self.araclar[plaka]
+        return True
+
+    # Araç sayısını öğrenme
+    def arac_sayisi(self):
+
+        return len(self.araclar)
+
+    # Sistemde araç bulunup bulunmadığını kontrol etme
+    def arac_var_mi(self, plaka):
+
+        return plaka.upper() in self.araclar
+
+    # Araç bilgilerini güncelleme
+    def arac_guncelle(self, plaka, yeni_sarj):
+
+        arac = self.arac_bul(plaka)
+
+        if arac is None:
+            return False
+
+        arac.sarj_yuzdesi = yeni_sarj
+        return True
+
+    # Sistemdeki bütün araçları temizleme
+    def tum_araclari_sil(self):
+
+        self.araclar.clear()
+ 
 

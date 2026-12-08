@@ -5,10 +5,14 @@ from vehicle.implementations import ElektrikliKamyonet
 from vehicle.service import AracServisi
 from vehicle.demo import demo_calistir
 from vehicle.demo import ornek_araclari_olustur
+from vehicle.storage import AracDosyaYoneticisi
 class FiloUygulamasi:
     def __init__(self):
         self.servis = AracServisi()
+        self.dosya_yoneticisi = AracDosyaYoneticisi()
         self.calisiyor = True
+        self.kayit_guvenli = True
+        self.kayitlari_yukle()
     @staticmethod
     def baslik_yaz(baslik):
         print("=" * 45)
@@ -38,6 +42,10 @@ class FiloUygulamasi:
         print("17. Şarj durumları")
         print("18. Örnek araçları yükle")
         print("19. Demo çalıştır")
+        print("20. Araçları dosyaya kaydet")
+        print("21. Dosya bilgilerini göster")
+        print("22. Yedek oluştur")
+        print("23. Yedekten yükle")
         print("0. Çıkış")
         print("=" * 45)
     def arac_bilgisi_yazdir(self, arac):
@@ -236,6 +244,64 @@ class FiloUygulamasi:
                 eklenen += 1
         print("Eklenen araç sayısı:", eklenen)
         print("Atlanan araç sayısı:", atlanan)
+        def kayitlari_yukle(self):
+        try:
+            sayi = self.dosya_yoneticisi.filoyu_yukle(self.servis)
+            print(sayi, "araç dosyadan yüklendi.")
+        except (OSError, ValueError, KeyError, TypeError) as hata:
+            self.kayit_guvenli = False
+            print("Dosya yükleme hatası:", hata)
+            print("Mevcut dosyanın üzerine yazılmayacak.")
+    def kayitlari_kaydet(self):
+        if not self.kayit_guvenli:
+            print("Dosya güvenliği nedeniyle kayıt yapılamadı.")
+            return False
+        try:
+            sayi = self.dosya_yoneticisi.filoyu_kaydet(self.servis)
+            print(sayi, "araç dosyaya kaydedildi.")
+            return True
+        except (OSError, ValueError, TypeError) as hata:
+            print("Dosya kayıt hatası:", hata)
+            return False
+    def dosya_bilgilerini_goster(self):
+        self.baslik_yaz("DOSYA BİLGİLERİ")
+        try:
+            bilgiler = self.dosya_yoneticisi.dosya_bilgileri()
+            for anahtar, deger in bilgiler.items():
+                print(anahtar, ":", deger)
+        except (OSError, ValueError, KeyError, TypeError) as hata:
+            print("Dosya okuma hatası:", hata)
+    def yedek_olustur(self):
+        self.baslik_yaz("YEDEK OLUŞTURMA")
+        if not self.kayitlari_kaydet():
+            return
+        try:
+            sonuc = self.dosya_yoneticisi.yedek_olustur()
+            if sonuc:
+                print("Yedek başarıyla oluşturuldu.")
+            else:
+                print("Kayıt dosyası bulunamadı.")
+        except (OSError, ValueError, KeyError, TypeError) as hata:
+            print("Yedekleme hatası:", hata)
+    def yedekten_yukle(self):
+        self.baslik_yaz("YEDEKTEN YÜKLEME")
+        onay = input("Mevcut kayıtlar değiştirilsin mi? (E/H): ")
+        if onay.strip().upper() != "E":
+            print("İşlem iptal edildi.")
+            return
+        try:
+            yedek = AracDosyaYoneticisi("araclar_yedek.json")
+            if not yedek.dosya_var_mi():
+                print("Yedek dosya bulunamadı.")
+                return
+            yeni_servis = AracServisi()
+            sayi = yedek.filoyu_yukle(yeni_servis)
+            self.dosya_yoneticisi.filoyu_kaydet(yeni_servis)
+            self.servis = yeni_servis
+            self.kayit_guvenli = True
+            print(sayi, "araç yedekten geri yüklendi.")
+        except (OSError, ValueError, KeyError, TypeError) as hata:
+            print("Yedek yükleme hatası:", hata)
     def cikis_yap(self):
         onay = input("Çıkmak istediğinizden emin misiniz? (E/H): ")
         if onay.strip().upper() == "E":
@@ -283,6 +349,14 @@ class FiloUygulamasi:
             self.ornek_araclari_yukle()
         elif secim == "19":
             demo_calistir()
+        elif secim == "20":
+            self.kayitlari_kaydet()
+        elif secim == "21":
+            self.dosya_bilgilerini_goster()
+        elif secim == "22":
+            self.yedek_olustur()
+        elif secim == "23":
+            self.yedekten_yukle()
         elif secim == "0":
             self.cikis_yap()
         else:
@@ -293,6 +367,8 @@ class FiloUygulamasi:
             try:
                 secim = input("Seçiminiz: ").strip()
                 self.secimi_isle(secim)
+                if secim in ["1", "4", "5", "18"]:
+                    self.kayitlari_kaydet()
             except ValueError as hata:
                 print("Değer hatası:", hata)
             except TypeError as hata:
@@ -306,6 +382,7 @@ class FiloUygulamasi:
                 except (KeyboardInterrupt, EOFError):
                     print("\nProgram kapatılıyor.")
                     self.calisiyor = False
+        self.kayitlari_kaydet()
 if __name__ == "__main__":
     uygulama = FiloUygulamasi()
     uygulama.baslat()

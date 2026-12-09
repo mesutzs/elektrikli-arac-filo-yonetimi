@@ -14,7 +14,7 @@ Proje, Nesne Yönelimli Programlama dersi kapsamında geliştirilmiştir.
 
 ## Kullanılan Teknolojiler
 
-- Python 3
+- Python 3.13.5
 - GitHub
 - JSON
 - unittest

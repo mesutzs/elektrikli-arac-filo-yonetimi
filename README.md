@@ -227,7 +227,7 @@ Yedekleme işlemi sonucunda araclar_yedek.json dosyası oluşturulmaktadır.
 
 ## Görev Dağılımı ve Kod Sorumluluğu
 
-### AD SOYAD - Araç Yönetimi Modülü
+### Mesut Zilan Saçan - Araç Yönetimi Modülü
 
 Sorumlu olunan dosyalar ve sınıflar:
 

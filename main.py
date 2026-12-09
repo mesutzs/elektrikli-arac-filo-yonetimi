@@ -244,14 +244,14 @@ class FiloUygulamasi:
                 eklenen += 1
         print("Eklenen araç sayısı:", eklenen)
         print("Atlanan araç sayısı:", atlanan)
-        def kayitlari_yukle(self):
-            try:
-                sayi = self.dosya_yoneticisi.filoyu_yukle(self.servis)
-                print(sayi, "araç dosyadan yüklendi.")
-            except (OSError, ValueError, KeyError, TypeError) as hata:
-                self.kayit_guvenli = False
-                print("Dosya yükleme hatası:", hata)
-                print("Mevcut dosyanın üzerine yazılmayacak.")
+    def kayitlari_yukle(self):
+        try:
+            sayi = self.dosya_yoneticisi.filoyu_yukle(self.servis)
+            print(sayi, "araç dosyadan yüklendi.")
+        except (OSError, ValueError, KeyError, TypeError) as hata:
+            self.kayit_guvenli = False
+            print("Dosya yükleme hatası:", hata)
+            print("Mevcut dosyanın üzerine yazılmayacak.")
     def kayitlari_kaydet(self):
         if not self.kayit_guvenli:
             print("Dosya güvenliği nedeniyle kayıt yapılamadı.")
